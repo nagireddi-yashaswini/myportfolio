@@ -1,0 +1,23 @@
+pragma solidity ^0.8.0;
+
+contract CropTrade {
+    struct Trade {
+        address farmer;
+        address buyer;
+        uint quantity;
+        uint price;
+        bool delivered;
+    }
+
+    mapping(uint => Trade) public trades;
+
+    function createTrade(uint _id, address _buyer, uint _quantity, uint _price) public {
+        trades[_id] = Trade(msg.sender, _buyer, _quantity, _price, false);
+    }
+
+    function confirmDelivery(uint _id) public {
+        require(msg.sender == trades[_id].buyer, "Only buyer can confirm");
+        trades[_id].delivered = true;
+        payable(trades[_id].farmer).transfer(trades[_id].price);
+    }
+}
